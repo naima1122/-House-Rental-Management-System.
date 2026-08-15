@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · RentEase{% endblock %}
+{% block content %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+            <p class="text-sm text-slate-500 mt-1">Welcome back, {{ g.current_user.name }}!</p>
+        </div>
+        <a href="{{ url_for('add_property') }}"
+           class="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm px-4 py-2.5 rounded-lg transition-colors">
+            <span class="text-lg leading-none">+</span> Add property
+        </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm animate-fade-up">
+            <p class="text-sm text-slate-500">Properties</p>
+            <p class="text-3xl font-bold text-slate-900 mt-1">{{ stats.properties }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm animate-fade-up">
+            <p class="text-sm text-slate-500">Total requests</p>
+            <p class="text-3xl font-bold text-slate-900 mt-1">{{ stats.requests }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm animate-fade-up">
+            <p class="text-sm text-slate-500">Pending</p>
+            <p class="text-3xl font-bold text-amber-500 mt-1">{{ stats.pending }}</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm animate-fade-up">
+            <p class="text-sm text-slate-500">Users</p>
+            <p class="text-3xl font-bold text-brand-600 mt-1">{{ stats.users }}</p>
+        </div>
+    </div>
+
+    <!-- Recent requests -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+            <h2 class="font-semibold text-slate-900">Recent rental requests</h2>
+            <a href="{{ url_for('request_list') }}" class="text-sm font-medium text-brand-600 hover:text-brand-700">View all</a>
+        </div>
+        {% if recent %}
+        <ul class="divide-y divide-slate-100">
+            {% for r in recent %}
+            <li class="px-6 py-4 flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                    <p class="font-medium text-slate-900 truncate">
+                        {{ r.name }}
+                        {% if r.property %}<span class="text-slate-400 font-normal">requested</span> {{ r.property.title }}{% endif %}
+                    </p>
+                    <p class="text-xs text-slate-500 mt-0.5">{{ r.email }} · {{ r.created_at[:10] }}</p>
+                </div>
+                <span class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-full
+                    {% if r.status == 'pending' %}bg-amber-50 text-amber-600
+                    {% elif r.status == 'approved' %}bg-emerald-50 text-emerald-600
+                    {% else %}bg-red-50 text-red-600{% endif %}">
+                    {{ r.status|capitalize }}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="px-6 py-10 text-center text-sm text-slate-500">No requests yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

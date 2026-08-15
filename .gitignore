@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+node_modules/
+storage/data/*.json
+storage/data/*.tmp
+static/uploads/*
+!static/uploads/.gitkeep
+.env
+.vscode/
+.idea/

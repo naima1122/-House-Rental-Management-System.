@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ prop.title }} · RentEase{% endblock %}
+{% block content %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <a href="{{ url_for('property_list') }}" class="inline-flex items-center gap-1 text-sm font-medium text-slate-500 hover:text-brand-600 mb-6">
+        <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Back to properties
+    </a>
+
+    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+        <div class="grid lg:grid-cols-2">
+            <!-- Image -->
+            <div class="h-72 lg:h-full min-h-[20rem]">
+                {% if prop.image %}
+                    <img src="{{ url_for('uploaded_image', filename=prop.image) }}" alt="{{ prop.title }}"
+                         class="w-full h-full object-cover" />
+                {% else %}
+                    <div class="w-full h-full bg-gradient-to-br from-brand-100 to-brand-200 flex items-center justify-center">
+                        <span class="text-brand-600 font-semibold text-6xl">R</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Details -->
+            <div class="p-6 sm:p-8">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-block text-xs font-semibold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full mb-3">{{ prop.type }}</span>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">{{ prop.title }}</h1>
+                    </div>
+                    <p class="text-2xl font-bold text-brand-600 whitespace-nowrap">${{ '{:,.0f}'.format(prop.price) }}<span class="text-sm font-normal text-slate-400"> /mo</span></p>
+                </div>
+
+                <p class="text-slate-500 mt-2 flex items-center gap-1.5">
+                    <svg class="h-5 w-5 text-slate-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M9.69 18.933l.003.001A9 9 0 008.908 3.1c2.667-.214 5.318.303 7.66 1.53 1.53.803 2.83 1.992 3.775 3.437a.75.75 0 01-.157.932 1.202 1.202 0 01-.045 1.708l-1.482 1.94c-.3.393-.737.662-1.227.755a10.963 10.963 0 01-2.184.174H15a2.25 2.25 0 012.25 2.25c0 .926-.217 1.8-.604 2.573a.75.75 0 01-1.13.364l-1.828-1.689M3 16.5V5.25A2.25 2.25 0 015.25 3h.75A2.25 2.25 0 016 5.25v11.25c0 .966.784 1.75 1.75 1.75h.75a2.25 2.25 0 002.25-2.25zM6.75 6.75A.75.75 0 017.5 6h.75a.75.75 0 010 1.5H7.5a.75.75 0 01-.75-.75zm3 0A.75.75 0 0110.5 6h4.5a.75.75 0 010 1.5h-4.5a.75.75 0 01-.75-.75zm-3 3A.75.75 0 016.75 9h.75a.75.75 0 010 1.5H6.75a.75.75 0 01-.75-.75zm3 0a.75.75 0 01.75-.75h4.5a.75.75 0 010 1.5h-4.5a.75.75 0 01-.75-.75z" clip-rule="evenodd"/></svg>
+                    {{ prop.location }}
+                </p>
+
+                <div class="grid grid-cols-3 gap-3 mt-6">
+                    <div class="bg-slate-50 rounded-lg p-3 text-center border border-slate-100">
+                        <p class="text-sm font-semibold text-slate-900">{{ prop.rooms }}</p>
+                        <p class="text-xs text-slate-500">Rooms</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-3 text-center border border-slate-100">
+                        <p class="text-sm font-semibold text-slate-900">{{ prop.type }}</p>
+                        <p class="text-xs text-slate-500">Type</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-3 text-center border border-slate-100">
+                        <p class="text-sm font-semibold text-slate-900">${{ '{:,.0f}'.format(prop.price) }}</p>
+                        <p class="text-xs text-slate-500">/ Month</p>
+                    </div>
+                </div>
+
+                <h2 class="text-lg font-semibold text-slate-900 mt-8 mb-2">About this property</h2>
+                <p class="text-slate-600 leading-relaxed">{{ prop.description }}</p>
+
+                <div class="mt-8">
+                    {% if g.current_user %}
+                        <a href="{{ url_for('rental_request', pid=prop.id) }}"
+                           class="w-full inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
+                            Send rental request
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}"
+                           class="w-full inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-6 py-3 rounded-lg transition-colors">
+                            Log in to request this property
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

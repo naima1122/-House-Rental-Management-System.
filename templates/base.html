@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}RentEase{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: "#eef2ff",
+                            100: "#e0e7ff",
+                            500: "#6366f1",
+                            600: "#4f46e5",
+                            700: "#4338ca",
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top navigation -->
+    <header class="bg-white shadow-sm sticky top-0 z-30 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <a href="{{ url_for('property_list') }}" class="flex items-center gap-2">
+                    <span class="inline-flex items-center justify-center h-9 w-9 rounded-lg bg-brand-600 text-white font-bold text-lg">
+                        R
+                    </span>
+                    <span class="text-xl font-bold text-slate-900">Rent<span class="text-brand-600">Ease</span></span>
+                </a>
+
+                {% set ns = namespace(path = request.path) %}
+                <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+                    {% if g.current_user and g.current_user.role == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}"
+                           class="hover:text-brand-600 {% if ns.path == url_for('admin_dashboard') %}text-brand-600{% endif %}">Dashboard</a>
+                        <a href="{{ url_for('admin_properties') }}"
+                           class="hover:text-brand-600 {% if ns.path.startswith('/admin/properties') %}text-brand-600{% endif %}">Properties</a>
+                        <a href="{{ url_for('request_list') }}"
+                           class="hover:text-brand-600 {% if ns.path.startswith('/admin/requests') %}text-brand-600{% endif %}">Requests</a>
+                        <a href="{{ url_for('user_list') }}"
+                           class="hover:text-brand-600 {% if ns.path.startswith('/admin/users') %}text-brand-600{% endif %}">Users</a>
+                    {% else %}
+                        <a href="{{ url_for('property_list') }}" class="hover:text-brand-600">Browse</a>
+                    {% endif %}
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    {% if g.current_user %}
+                        <a href="{{ url_for('logout') }}"
+                           class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900">
+                            <span>Log out</span>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('login') }}"
+                           class="text-sm font-semibold text-brand-600 hover:text-brand-700">Log in</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+            <div class="space-y-2">
+                {% for category, message in messages %}
+                    {% set styles = {
+                        'success': 'bg-emerald-50 border-emerald-200 text-emerald-700',
+                        'error': 'bg-red-50 border-red-200 text-red-700',
+                        'info': 'bg-sky-50 border-sky-200 text-sky-700'
+                    } %}
+                    <div class="flex items-center justify-between px-4 py-3 rounded-lg border {{ styles.get(category, styles['info']) }}">
+                        <span class="text-sm font-medium">{{ message }}</span>
+                        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-slate-200 bg-white mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
+            <p>&copy; 2026 RentEase. All rights reserved.</p>
+            <p>Built with Flask &amp; Tailwind CSS</p>
+        </div>
+    </footer>
+
+</body>
+</html>
