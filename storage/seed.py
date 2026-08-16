@@ -35,7 +35,7 @@ def seed(store=None):
                 "rooms": 2,
                 "description": (
                     "A bright and modern 2-bedroom apartment close to shops, "
-                    "cafes and public transport. Fully furnished with a balcony.",
+                    "cafes and public transport. Fully furnished with a balcony."
                 ),
             },
             {
@@ -46,7 +46,7 @@ def seed(store=None):
                 "rooms": 4,
                 "description": (
                     "Large family home with a garden, garage and a play area. "
-                    "Secure neighborhood with ample parking.",
+                    "Secure neighborhood with ample parking."
                 ),
             },
             {
@@ -57,7 +57,7 @@ def seed(store=None):
                 "rooms": 1,
                 "description": (
                     "Compact and stylish studio ideal for students and young "
-                    "professionals. Utilities included.",
+                    "professionals. Utilities included."
                 ),
             },
         ]
