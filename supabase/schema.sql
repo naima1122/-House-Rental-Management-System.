@@ -58,6 +58,17 @@ create policy "public read property-images"
   to anon
   using (bucket_id = 'property-images');
 
+-- Allow the anon key to upload / update images (RLS is enabled on storage)
+create policy "public insert property-images"
+  on storage.objects for insert
+  to anon
+  with check (bucket_id = 'property-images');
+
+create policy "public update property-images"
+  on storage.objects for update
+  to anon
+  using (bucket_id = 'property-images');
+
 -- 6. Disable RLS so the app's anon key can use these tables
 --    (the app does its own login check against users.password_hash).
 alter table public.users disable row level security;

@@ -262,7 +262,15 @@ def add_property():
         if not errors:
             image_name = None
             if image and image.filename:
-                image_name = db.save_image(image)
+                try:
+                    image_name = db.save_image(image)
+                except Exception as exc:
+                    flash(
+                        "Could not upload the image. Is the storage bucket "
+                        "configured? (See SUPABASE storage policies.)",
+                        "error",
+                    )
+                    return redirect(url_for("add_property"))
             prop = db.create_property(
                 title=title,
                 ptype=ptype,
