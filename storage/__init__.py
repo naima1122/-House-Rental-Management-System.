@@ -44,10 +44,21 @@ BACKEND = _backend()
 
 
 def _build():
-    from storage.local_store import LocalStore
-    from storage.supabase_store import SupabaseStore
+    """Instantiate the active backend.
 
-    return SupabaseStore() if BACKEND == "supabase" else LocalStore()
+    Only the selected backend's module is imported. The local JSON store
+    creates directories on disk when it is constructed, and importing it on a
+    read-only serverless filesystem (Vercel) crashed the whole app even when
+    DATA_SOURCE=supabase. Choosing Supabase now skips the JSON store entirely.
+    """
+    if BACKEND == "supabase":
+        from storage.supabase_store import SupabaseStore
+
+        return SupabaseStore()
+
+    from storage.local_store import LocalStore
+
+    return LocalStore()
 
 
 db = _build()
