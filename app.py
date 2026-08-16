@@ -21,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-change-me")
 app.config["UPLOAD_FOLDER"] = BASE_DIR / "static" / "uploads"
-app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024  # 4 MB (Vercel body limit ~4.5 MB)
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 PROPERTY_TYPES = ["Apartment", "House", "Villa", "Studio", "Office", "Shop"]
@@ -82,20 +82,9 @@ def inject_user():
 app.before_request(inject_user)
 
 # --------------------------------------------------------------------------- #
-# Seed demo data (only adds rows if the account/table doesn't exist yet)
+# Demo data is intentionally NOT seeded here: this module is imported on every
+# serverless cold start. Seed once by running `python -m storage.seed`.
 # --------------------------------------------------------------------------- #
-from storage.seed import seed
-
-try:
-    seed(db)
-except Exception as exc:  # tables may not exist in Supabase yet
-    import logging
-
-    logging.getLogger(__name__).warning(
-        "Seeding skipped (%s). If you just connected Supabase, run "
-        "supabase/schema.sql in the dashboard SQL editor.",
-        exc,
-    )
 
 
 # --------------------------------------------------------------------------- #
