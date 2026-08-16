@@ -1,4 +1,5 @@
 """Local JSON-file backed store (default). Drop-in for Supabase later."""
+import errno
 import hashlib
 import json
 import uuid
@@ -9,14 +10,36 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "storage" / "data"
-DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 USERS_PATH = DATA_DIR / "users.json"
 PROPERTIES_PATH = DATA_DIR / "properties.json"
 REQUESTS_PATH = DATA_DIR / "requests.json"
 SESSIONS_PATH = DATA_DIR / "sessions.json"
 UPLOADS_DIR = BASE_DIR / "static" / "uploads"
-UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
+# IMPORTANT: nothing below runs at import time.
+# Serverless platforms (Vercel) mount a read-only filesystem, so creating
+# storage/data while this module was being imported crashed the whole app with
+# OSError: [Errno 30] Read-only file system - even when DATA_SOURCE=supabase.
+# Directories are now created lazily, and only by LocalStore itself.
+
+# errno values that simply mean "this filesystem is not writable".
+_READ_ONLY_ERRNOS = {errno.EROFS, errno.EACCES, errno.EPERM}
+
+
+def _ensure_dir(path):
+    """Best-effort mkdir. Returns True on success.
+
+    Read-only / permission errors are swallowed so a read-only filesystem can
+    never crash the app; any other OSError is still raised.
+    """
+    try:
+        Path(path).mkdir(parents=True, exist_ok=True)
+        return True
+    except OSError as exc:
+        if exc.errno in _READ_ONLY_ERRNOS:
+            return False
+        raise
 
 
 def _read(path, default):
@@ -30,6 +53,7 @@ def _read(path, default):
 
 
 def _write(path, data):
+    _ensure_dir(path.parent)
     tmp = path.with_suffix(".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2)
@@ -45,6 +69,12 @@ def _hash(value):
 
 
 class LocalStore:
+    def __init__(self):
+        # Every local-disk side effect of this module lives here, so merely
+        # importing storage.local_store touches nothing on disk.
+        _ensure_dir(DATA_DIR)
+        _ensure_dir(UPLOADS_DIR)
+
     # ------------------------------------------------------------------ users
     def create_user(self, name, email, password, role="user"):
         users = _read(USERS_PATH, list)
@@ -157,6 +187,7 @@ class LocalStore:
     def save_image(self, file_storage):
         raw, ext = file_storage.filename.rsplit(".", 1)
         name = _hash(datetime.utcnow().isoformat() + raw)[:24] + "." + ext.lower()
+        _ensure_dir(UPLOADS_DIR)
         file_storage.save(str(UPLOADS_DIR / name))
         return name
 
